@@ -1,0 +1,8 @@
+{
+  "name": "FridgeAI: Smart Inventory & Meal Planner",
+  "description": "An AI-powered smart refrigerator prototype that tracks inventory via vision and voice, and generates personalized meal plans.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
