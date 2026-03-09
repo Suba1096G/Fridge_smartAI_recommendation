@@ -4,15 +4,15 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Camera, 
-  Mic, 
-  Refrigerator, 
-  Utensils, 
-  History, 
-  Settings, 
-  Trash2, 
-  ChefHat, 
+import {
+  Camera,
+  Mic,
+  Refrigerator,
+  Utensils,
+  History,
+  Settings,
+  Trash2,
+  ChefHat,
   AlertCircle,
   DoorOpen,
   DoorClosed,
@@ -28,12 +28,12 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { GoogleGenAI, Type } from "@google/genai";
-import { 
-  QueryClient, 
-  QueryClientProvider, 
-  useQuery, 
-  useMutation, 
-  useQueryClient 
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+  useMutation,
+  useQueryClient
 } from '@tanstack/react-query';
 
 // --- Types ---
@@ -93,7 +93,11 @@ function FridgeApp() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const queryClient = useQueryClient();
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+  const ai = React.useMemo(() => {
+    const keys = (process.env.GEMINI_API_KEY || '').split(',').map(k => k.trim()).filter(Boolean);
+    const apiKey = keys.length > 0 ? keys[Math.floor(Math.random() * keys.length)] : '';
+    return new GoogleGenAI({ apiKey });
+  }, []);
 
   // --- Queries ---
   const { data: inventory = [] } = useQuery<InventoryItem[]>({
@@ -264,7 +268,7 @@ function FridgeApp() {
   const generateMealPlan = async () => {
     setIsProcessing(true);
     try {
-      const inventoryStr = inventory.length > 0 
+      const inventoryStr = inventory.length > 0
         ? `Current inventory: ${inventory.map(i => `${i.quantity} ${i.unit} of ${i.name}`).join(', ')}.`
         : "Inventory is currently empty.";
 
@@ -454,16 +458,15 @@ function FridgeApp() {
         <main className="p-8 max-w-6xl mx-auto w-full">
           {/* Quick Actions Bar */}
           <div className="flex gap-4 mb-8">
-            <button 
+            <button
               onClick={toggleDoor}
-              className={`flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl font-bold transition-all ${
-                isDoorOpen ? 'bg-red-500 text-white shadow-lg shadow-red-100' : 'bg-white border border-zinc-200 hover:border-emerald-500 hover:text-emerald-500'
-              }`}
+              className={`flex-1 flex items-center justify-center gap-3 py-4 rounded-2xl font-bold transition-all ${isDoorOpen ? 'bg-red-500 text-white shadow-lg shadow-red-100' : 'bg-white border border-zinc-200 hover:border-emerald-500 hover:text-emerald-500'
+                }`}
             >
               {isDoorOpen ? <DoorOpen size={20} /> : <DoorClosed size={20} />}
               {isDoorOpen ? 'Close Refrigerator' : 'Open Refrigerator'}
             </button>
-            <button 
+            <button
               onClick={generateMealPlan}
               disabled={isProcessing || inventory.length === 0}
               className="flex-1 flex items-center justify-center gap-3 py-4 bg-emerald-500 text-white rounded-2xl font-bold hover:bg-emerald-600 disabled:opacity-50 shadow-lg shadow-emerald-100 transition-all"
@@ -476,7 +479,7 @@ function FridgeApp() {
           <div className="grid grid-cols-12 gap-8">
             {/* Camera Feed Section (Always visible if door open) */}
             {isDoorOpen && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 className="col-span-12 bg-white rounded-3xl p-6 border border-zinc-200 shadow-sm mb-8"
@@ -493,7 +496,7 @@ function FridgeApp() {
                     <div className="w-64 h-64 border-2 border-emerald-500/30 rounded-3xl" />
                   </div>
                   <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-full px-6">
-                    <button 
+                    <button
                       onClick={captureAndAnalyze}
                       disabled={isProcessing}
                       className="w-full py-4 bg-white text-black rounded-2xl font-bold flex items-center justify-center gap-3 shadow-2xl hover:bg-zinc-50 transition-all"
@@ -567,12 +570,12 @@ function FridgeApp() {
                       <h2 className="text-2xl font-bold">Recipe Assistant</h2>
                       <p className="text-sm text-zinc-400">South Indian recipe recommendations by ingredient</p>
                     </div>
-                    
+
                     <div className="bg-white rounded-[40px] p-10 border border-zinc-200 shadow-sm mb-8">
                       <div className="flex flex-col md:flex-row gap-4">
                         <div className="flex-1 relative">
-                          <input 
-                            type="text" 
+                          <input
+                            type="text"
                             value={searchIngredient}
                             onChange={(e) => setSearchIngredient(e.target.value)}
                             placeholder="Enter a single ingredient (e.g. Coconut)"
@@ -580,7 +583,7 @@ function FridgeApp() {
                           />
                           <Utensils className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400" size={20} />
                         </div>
-                        <button 
+                        <button
                           onClick={() => getRecommendations(searchIngredient)}
                           disabled={isProcessing || !searchIngredient}
                           className="px-10 py-4 bg-black text-white rounded-2xl font-bold hover:bg-zinc-800 disabled:opacity-50 transition-all flex items-center justify-center gap-2"
@@ -594,7 +597,7 @@ function FridgeApp() {
                     <div className="grid grid-cols-1 gap-6">
                       {recommendations.length > 0 ? (
                         recommendations.map((rec, idx) => (
-                          <motion.div 
+                          <motion.div
                             key={idx}
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
@@ -608,13 +611,13 @@ function FridgeApp() {
                                   <h3 className="text-2xl font-bold">{rec.name}</h3>
                                 </div>
                                 <p className="text-zinc-500 mb-6 leading-relaxed italic">{rec.description}</p>
-                                
+
                                 <div className="mb-6">
                                   <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-3">Additional Ingredients</h4>
                                   <p className="text-sm font-medium text-zinc-700">{rec.additional_ingredients}</p>
                                 </div>
                               </div>
-                              
+
                               <div className="flex-1 bg-zinc-50 rounded-3xl p-6">
                                 <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-4">Simple Steps</h4>
                                 <p className="text-sm text-zinc-600 leading-relaxed whitespace-pre-wrap">{rec.steps}</p>
@@ -648,7 +651,7 @@ function FridgeApp() {
                             <span className="px-3 py-1 bg-zinc-100 text-zinc-500 text-[10px] font-bold uppercase rounded-full">{recipe.category}</span>
                           </div>
                           <p className="text-sm text-zinc-500 line-clamp-2 mb-4">{recipe.instructions}</p>
-                          <button 
+                          <button
                             onClick={() => setSelectedRecipe(recipe)}
                             className="w-full py-3 bg-zinc-100 text-zinc-600 rounded-xl font-bold text-sm hover:bg-zinc-200 transition-colors"
                           >
@@ -711,7 +714,7 @@ function FridgeApp() {
                         <div className="grid grid-cols-2 gap-6">
                           <div>
                             <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Dietary Preference</label>
-                            <select 
+                            <select
                               value={prefs?.diet_type || 'Veg'}
                               onChange={(e) => updatePrefsMutation.mutate({ ...(prefs || { diet_type: 'Veg', family_size: 2, disliked_items: '' }), diet_type: e.target.value })}
                               className="w-full p-4 bg-zinc-50 rounded-2xl border border-zinc-200 focus:ring-2 focus:ring-emerald-500 outline-none font-bold"
@@ -724,7 +727,7 @@ function FridgeApp() {
                           </div>
                           <div>
                             <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Family Size</label>
-                            <input 
+                            <input
                               type="number"
                               value={prefs?.family_size || 2}
                               onChange={(e) => updatePrefsMutation.mutate({ ...(prefs || { diet_type: 'Veg', family_size: 2, disliked_items: '' }), family_size: parseInt(e.target.value) || 2 })}
@@ -734,7 +737,7 @@ function FridgeApp() {
                         </div>
                         <div>
                           <label className="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Disliked Ingredients</label>
-                          <input 
+                          <input
                             type="text"
                             value={prefs?.disliked_items || ''}
                             onChange={(e) => updatePrefsMutation.mutate({ ...(prefs || { diet_type: 'Veg', family_size: 2, disliked_items: '' }), disliked_items: e.target.value })}
@@ -761,7 +764,7 @@ function FridgeApp() {
       <AnimatePresence>
         {selectedRecipe && (
           <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -774,14 +777,14 @@ function FridgeApp() {
                   </span>
                   <h2 className="text-3xl font-bold tracking-tight">{selectedRecipe.name}</h2>
                 </div>
-                <button 
+                <button
                   onClick={() => setSelectedRecipe(null)}
                   className="p-2 hover:bg-zinc-100 rounded-full transition-colors"
                 >
                   <Plus className="rotate-45 text-zinc-400" size={24} />
                 </button>
               </div>
-              
+
               <div className="p-8 overflow-y-auto custom-scrollbar">
                 <div className="mb-8">
                   <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-4">Ingredients</h4>
@@ -796,7 +799,7 @@ function FridgeApp() {
                     )}
                   </div>
                 </div>
-                
+
                 <div>
                   <h4 className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-4">Instructions</h4>
                   <div className="prose prose-zinc max-w-none">
@@ -806,9 +809,9 @@ function FridgeApp() {
                   </div>
                 </div>
               </div>
-              
+
               <div className="p-8 bg-zinc-50 border-t border-zinc-100">
-                <button 
+                <button
                   onClick={() => setSelectedRecipe(null)}
                   className="w-full py-4 bg-black text-white rounded-2xl font-bold hover:bg-zinc-800 transition-all"
                 >
@@ -832,7 +835,7 @@ function FridgeApp() {
               <h2 className="text-2xl font-bold mb-4">Container Detected</h2>
               <p className="text-zinc-500 mb-10 leading-relaxed">"I noticed you placed a container inside. What food is in it?"</p>
               <div className="space-y-4">
-                <button 
+                <button
                   onClick={() => {
                     const text = prompt("Voice Simulation: What's in the container?");
                     if (text) processVoiceInput(text);
@@ -925,8 +928,8 @@ const MealSection: React.FC<{ title: string, meal: any, onCook: () => void, isLo
           <span className="px-4 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-bold uppercase tracking-widest rounded-full mb-3 inline-block">{title}</span>
           <h3 className="text-3xl font-bold tracking-tight">{meal.name}</h3>
         </div>
-        <button 
-          onClick={onCook} 
+        <button
+          onClick={onCook}
           disabled={isLoading}
           className={`px-8 py-3 rounded-full font-bold transition-all ${isLoading ? 'bg-zinc-100 text-zinc-400 cursor-not-allowed' : 'bg-black text-white hover:bg-zinc-800'}`}
         >
